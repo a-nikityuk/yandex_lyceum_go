@@ -1,16 +1,39 @@
-package printer
+package main
 
 import (
-	"errors"
-	"unicode/utf8"
+	"fmt"
+	"slices"
 )
 
-var ErrInvalidUTF8 = errors.New("invalid utf8")
+func SortAndMerge(left, right []int) []int {
+	slices.Sort(left)
+	slices.Sort(right)
 
-func GetUTFLength(input []byte) (int, error) {
-	if !utf8.Valid(input) {
-		return 0, ErrInvalidUTF8
+	sortSl := make([]int, 0, len(left)+len(right))
+	l := 0
+	r := 0
+
+	for l < len(left) || r < len(right) {
+		if l == len(left) {
+			sortSl = append(sortSl, right[r])
+			r++
+		} else if r == len(right) {
+			sortSl = append(sortSl, left[l])
+			l++
+		} else if left[l] <= right[r] {
+			sortSl = append(sortSl, left[l])
+			l++
+		} else {
+			sortSl = append(sortSl, right[r])
+			r++
+		}
 	}
+	return sortSl
+}
 
-	return utf8.RuneCount(input), nil
+func main() {
+	sl1 := []int{40, -30}
+	sl2 := []int{500, 100}
+	res := SortAndMerge(sl1, sl2)
+	fmt.Print(res)
 }
